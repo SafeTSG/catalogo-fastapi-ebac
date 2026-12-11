@@ -24,4 +24,4 @@ Quando o comando instalado for `docker-compose`, use `docker-compose up --build 
 
 Com Python 3.12 e Poetry 2.5.3 instalados, rode `poetry install --no-root --no-interaction` e `poetry run pytest`. Cada resposta de saúde e o catálogo são verificados com TestClient.
 
-Durante a elaboração desta atividade, foram utilizadas ferramentas de IA como apoio, inclusive para pesquisa e conferência dos resultados.
+Usei IA nesta atividade, da pesquisa à revisão dos resultados.
