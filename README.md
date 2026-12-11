@@ -1,6 +1,6 @@
 # Catálogo com FastAPI e Poetry
 
-Projeto de estudo da trilha Back-end Python da EBAC, desenvolvido com apoio do ChatGPT. Uma API mínima expõe a rota de saúde e uma lista de livros. Os testes são executados com pytest.
+Projeto de estudo da trilha Back-end Python da EBAC. Uma API mínima expõe a rota de saúde e uma lista de livros. Os testes são executados com pytest.
 
 Para obter o código, use `git clone https://github.com/SafeTSG/catalogo-fastapi-ebac.git` e depois `cd catalogo-fastapi-ebac`.
 
@@ -23,3 +23,5 @@ Quando o comando instalado for `docker-compose`, use `docker-compose up --build 
 ## Testar sem contêiner
 
 Com Python 3.12 e Poetry 2.5.3 instalados, rode `poetry install --no-root --no-interaction` e `poetry run pytest`. Cada resposta de saúde e o catálogo são verificados com TestClient.
+
+Durante a elaboração desta atividade, foram utilizadas ferramentas de IA como apoio, inclusive para pesquisa e conferência dos resultados.
