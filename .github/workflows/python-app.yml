@@ -28,5 +28,5 @@ jobs:
           set -eu
           docker run -d --name catalogo -p 127.0.0.1:8000:8000 fastapi-app:latest
           trap 'docker logs catalogo && docker rm -f catalogo' EXIT
-          curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health -o resposta.json
+          curl --fail --silent --show-error --max-time 5 --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/health -o resposta.json
           python -c "import json; assert json.load(open('resposta.json'))['status'] == 'ok'"
