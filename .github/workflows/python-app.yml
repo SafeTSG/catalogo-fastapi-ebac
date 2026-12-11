@@ -1,0 +1,23 @@
+name: Verificar catálogo
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Poetry
+        run: python -m pip install poetry==2.5.3
+      - name: Instalar dependências
+        run: poetry install --no-root --no-interaction
+      - name: Rodar testes
+        run: poetry run pytest
