@@ -114,7 +114,7 @@ As alterações publicadas podem ser consultadas na interface do GitHub. Para fi
 
 O workflow [Validação do projeto final](../.github/workflows/projeto-final.yml) fica na pasta `.github/workflows/` da raiz do repositório e foi preparado para execução manual na aba **Actions**. Seus comandos trabalham dentro de `projeto-final/`. Ele executa esta suíte de testes, constrói a imagem e inicia os serviços do Compose para verificar a API com PostgreSQL. A verificação cobre o ciclo CRUD, cadastros duplicados, entradas inválidas, documentação e persistência após reiniciar os serviços.
 
-A inclusão do workflow não representa uma execução aprovada. Antes de considerar a configuração de contêineres validada, confira uma execução concluída com sucesso na aba Actions. O ambiente desta revisão não disponibiliza Docker; a execução desse fluxo com PostgreSQL permanece pendente nesta versão.
+Em 16/12/2026, a [execução nº 1](https://github.com/SafeTSG/catalogo-fastapi-ebac/actions/runs/49944338799) terminou com sucesso no commit `9b21236`. Os 33 testes passaram, a imagem foi construída e os serviços da API e do PostgreSQL ficaram saudáveis. A fase `prepare` aprovou 19 verificações; depois de remover e recriar os contêineres preservando o volume, a fase `verify` aprovou mais 8. O cadastro foi recuperado com os mesmos dados, removido ao final e sua consulta retornou 404. Os logs da execução registram essas etapas e o encerramento dos serviços.
 
 Para repetir somente o ciclo HTTP em uma API local já iniciada, execute:
 
