@@ -20,7 +20,7 @@ jobs:
       - name: Instalar dependências
         run: poetry install --no-root --no-interaction
       - name: Rodar testes
-        run: poetry run pytest
+        run: poetry run pytest test_main.py
       - name: Construir imagem
         run: docker build -t fastapi-app:latest .
       - name: Verificar API em contêiner

@@ -1,0 +1,80 @@
+name: Validação do projeto final
+
+# A validação só inicia por solicitação manual na aba Actions.
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Testes e integração Docker com PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: projeto-final
+    env:
+      COMPOSE_PROJECT_NAME: m40-${{ github.run_id }}-${{ github.run_attempt }}
+      API_PORT: "8000"
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            projeto-final/requirements.txt
+            projeto-final/requirements-dev.txt
+
+      - name: Instalar as dependências
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Executar a suíte de testes
+        run: python -m pytest -q
+
+      - name: Preparar a configuração privada
+        run: python preparar_env.py
+
+      - name: Conferir a configuração do Compose
+        run: docker compose config --quiet
+
+      - name: Construir e iniciar API e PostgreSQL
+        timeout-minutes: 10
+        run: docker compose up --build --detach --wait --wait-timeout 180
+
+      - name: Verificar HTTP e preparar um registro de persistência
+        run: >-
+          python scripts/verificar_api.py
+          --base-url http://127.0.0.1:8000
+          --phase prepare
+          --state "${{ runner.temp }}/m40-persistencia.json"
+          --output "${{ runner.temp }}/m40-crud.json"
+
+      - name: Recriar os serviços preservando o volume do banco
+        timeout-minutes: 5
+        run: |
+          docker compose down --timeout 20
+          docker compose up --detach --wait --wait-timeout 180
+
+      - name: Confirmar persistência e remover o registro de teste
+        run: >-
+          python scripts/verificar_api.py
+          --base-url http://127.0.0.1:8000
+          --phase verify
+          --state "${{ runner.temp }}/m40-persistencia.json"
+          --output "${{ runner.temp }}/m40-persistencia-resultado.json"
+
+      - name: Encerrar os serviços
+        if: ${{ always() }}
+        run: |
+          if [ -f .env ]; then
+            docker compose ps
+            docker compose down --remove-orphans --timeout 20
+          fi
