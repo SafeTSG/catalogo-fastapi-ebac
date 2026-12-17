@@ -1,27 +1,80 @@
-# Catálogo com FastAPI e Poetry
+# Back-end Python — catálogos com FastAPI
 
-Projeto de estudo da trilha Back-end Python da EBAC. Uma API mínima expõe a rota de saúde e uma lista de livros. Os testes são executados com pytest.
+Repositório da trilha Back-end Python da EBAC. O projeto final é uma API de catálogo de Pokémon, organizada na pasta `projeto-final/`. Os exercícios anteriores do catálogo de livros permanecem na raiz.
 
-Para obter o código, use `git clone https://github.com/SafeTSG/catalogo-fastapi-ebac.git` e depois `cd catalogo-fastapi-ebac`.
+| Projeto | Localização | Funcionalidade |
+|---|---|---|
+| [Projeto final — Catálogo Pokémon](projeto-final/README.md) | `projeto-final/` | CRUD completo, persistência com SQLAlchemy, validação de dados e configuração de PostgreSQL com Docker Compose |
+| Catálogo de livros | Raiz do repositório | Rotas de saúde e listagem de livros, com Poetry, testes e Docker |
 
-## Integração contínua
+## Obter o código
 
-O workflow do módulo 36 roda a cada push na branch principal. Ele instala as dependências usando o arquivo de lock e executa os testes. O módulo 37 acrescenta a construção da imagem e a verificação da resposta HTTP no contêiner. A aba Actions registra o resultado de cada etapa.
+```bash
+git clone https://github.com/SafeTSG/catalogo-fastapi-ebac.git
+cd catalogo-fastapi-ebac
+```
 
-## Executar com Docker
+## Projeto final — Catálogo Pokémon
 
-```sh
+As [instruções completas do projeto final](projeto-final/README.md) incluem execução com Python 3.12 em Linux, macOS e Windows, configuração do banco, testes, documentação dos endpoints e exemplos de requisições.
+
+Para iniciar com Docker Compose v2 e PostgreSQL, execute a partir da raiz do repositório:
+
+```bash
+cd projeto-final
+python preparar_env.py
+docker compose config --quiet
 docker compose up --build -d
 docker compose ps
-curl --fail http://localhost:8000/health
-curl --fail http://localhost:8000/livros
+```
+
+Use `python3` ou `py` na primeira linha de execução Python se esse for o nome disponível na sua máquina. O gerador cria um `.env` privado com senha aleatória, preservando um arquivo já existente. A documentação interativa fica em [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+Os comandos dessa API devem ser executados dentro de `projeto-final/`. Ela possui seus próprios arquivos de dependências, testes, Dockerfile e Compose.
+
+## Catálogo de livros — exercícios anteriores
+
+Execute os comandos desta seção na raiz `catalogo-fastapi-ebac/`.
+
+### Testes e execução local
+
+Use Python 3.12 e Poetry 2.5.3. Se estiver com o ambiente virtual do projeto final ativado, execute `deactivate` antes de usar o Poetry para o catálogo de livros.
+
+```bash
+poetry install --no-root --no-interaction
+poetry run pytest -q test_main.py
+poetry run uvicorn main:app --reload
+```
+
+A rota `/health` informa o estado da aplicação e o ambiente configurado. A rota `/livros` apresenta uma lista fixa de livros. Os testes desse exemplo estão em `test_main.py`.
+
+### Execução com Docker
+
+Encerre a execução local anterior para liberar a porta 8000 e use:
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl --fail http://127.0.0.1:8000/health
+curl --fail http://127.0.0.1:8000/livros
 docker compose down
 ```
 
-Quando o comando instalado for `docker-compose`, use `docker-compose up --build -d` e `docker-compose down`. A rota de saúde deve retornar o estado ok e o ambiente desenvolvimento. A documentação interativa fica em `http://localhost:8000/docs`. A porta 8000 fica restrita à máquina local. O Compose define APP_ENV e monta main.py em modo de leitura. Ao editar esse arquivo, o Uvicorn recarrega o serviço. A imagem isolada usa o arquivo copiado na construção, sem recarga automática.
+O Compose define `APP_ENV=desenvolvimento`, restringe a porta à máquina local e monta `main.py` em modo de leitura. A execução pelo Compose recarrega a aplicação após alterações no arquivo. A imagem Docker isolada utiliza o código copiado durante a construção.
 
-## Testar sem contêiner
+## Executar os dois projetos na mesma máquina
 
-Com Python 3.12 e Poetry 2.5.3 instalados, rode `poetry install --no-root --no-interaction` e `poetry run pytest`. Cada resposta de saúde e o catálogo são verificados com TestClient.
+Os dois exemplos usam a porta 8000 por padrão. Para mantê-los ativos ao mesmo tempo, configure `API_PORT=8001` no arquivo `projeto-final/.env` antes de iniciar o Compose do projeto final. Nesse caso, a documentação do catálogo de Pokémon estará em `http://127.0.0.1:8001/docs`, enquanto o catálogo de livros continuará na porta 8000.
 
-Utilizei a IA como ferramenta de apoio nesta atividade, inclusive na revisão dos testes das rotas /health e /livros e da configuração do contêiner.
+`API_PORT` configura a publicação de porta do Compose. Na execução direta com Uvicorn, escolha a outra porta com `--port 8001`.
+
+## Testes e workflows separados
+
+| Projeto | Como executar os testes | Workflow |
+|---|---|---|
+| Catálogo de livros | Na raiz: `poetry run pytest -q test_main.py` | [Verificar catálogo](.github/workflows/python-app.yml), acionado por push na branch `main` |
+| Projeto final | Em `projeto-final/`, com seu ambiente ativo: `python -m pytest -q` | [Validação do projeto final](.github/workflows/projeto-final.yml), acionado manualmente |
+
+Cada suíte utiliza as dependências do próprio projeto. O workflow do catálogo de livros verifica seus testes e sua imagem Docker. O workflow do projeto final executa os testes, inicia API e PostgreSQL pelo Compose e confere o ciclo CRUD e a preservação de registros após reiniciar os serviços.
+
+Na preparação desta estrutura, os dois testes do catálogo de livros e os 33 testes do projeto final passaram em ambientes separados. A execução conjunta com Docker e PostgreSQL permanece pendente. A preparação do workflow não substitui a conferência de uma execução concluída com sucesso na aba Actions.
