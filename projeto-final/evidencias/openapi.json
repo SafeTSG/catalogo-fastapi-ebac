@@ -1,0 +1,610 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Catálogo Pokémon",
+    "description": "API de estudo para cadastrar e consultar pokémons em banco relacional. Use um tipo principal por registro e valores inteiros de 1 a 255 para os atributos. Dados inválidos geram HTTP 422.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/saude": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Verificar conexão com o banco",
+        "description": "Faz uma consulta simples e indica se o banco responde.",
+        "operationId": "saude_saude_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Saude Saude Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pokemons": {
+      "post": {
+        "tags": [
+          "Pokémons"
+        ],
+        "summary": "Cadastrar um pokémon",
+        "description": "Registra um novo nome e devolve o endereço do recurso no cabeçalho Location.\n\nA comparação de nomes ignora maiúsculas, minúsculas e espaços excedentes.",
+        "operationId": "criar_pokemons_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosPokemon"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pokémon criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PokemonPublico"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Pikachu",
+                  "tipo": "elétrico",
+                  "hp": 35,
+                  "ataque": 55,
+                  "defesa": 40,
+                  "velocidade": 90
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Já existe um pokémon com esse nome",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Já existe um pokémon com esse nome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Pokémons"
+        ],
+        "summary": "Listar o catálogo",
+        "description": "Lista em ordem crescente de ID. Uma página sem registros devolve uma lista vazia.",
+        "operationId": "listar_pokemons_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Tamanho da página",
+              "default": 20,
+              "title": "Limite"
+            },
+            "description": "Tamanho da página"
+          },
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Quantos registros ignorar",
+              "default": 0,
+              "title": "Inicio"
+            },
+            "description": "Quantos registros ignorar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página ordenada por identificador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PokemonPublico"
+                  },
+                  "title": "Response Listar Pokemons Get"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "nome": "Pikachu",
+                    "tipo": "elétrico",
+                    "hp": 35,
+                    "ataque": 55,
+                    "defesa": 40,
+                    "velocidade": 90
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pokemons/{pokemon_id}": {
+      "get": {
+        "tags": [
+          "Pokémons"
+        ],
+        "summary": "Consultar por identificador",
+        "description": "Busca exatamente um cadastro pelo identificador numérico positivo.",
+        "operationId": "buscar_pokemons__pokemon_id__get",
+        "parameters": [
+          {
+            "name": "pokemon_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Identificador do pokémon",
+              "examples": [
+                1
+              ],
+              "title": "Pokemon Id"
+            },
+            "description": "Identificador do pokémon"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pokémon encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PokemonPublico"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Pikachu",
+                  "tipo": "elétrico",
+                  "hp": 35,
+                  "ataque": 55,
+                  "defesa": 40,
+                  "velocidade": 90
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pokémon não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Pokémon não encontrado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pokémons"
+        ],
+        "summary": "Substituir os dados de um pokémon",
+        "description": "Envia todos os atributos do cadastro. A atualização preserva o ID original.",
+        "operationId": "atualizar_pokemons__pokemon_id__put",
+        "parameters": [
+          {
+            "name": "pokemon_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Identificador do pokémon",
+              "examples": [
+                1
+              ],
+              "title": "Pokemon Id"
+            },
+            "description": "Identificador do pokémon"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosPokemon"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cadastro atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PokemonPublico"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Pikachu",
+                  "tipo": "elétrico",
+                  "hp": 35,
+                  "ataque": 55,
+                  "defesa": 40,
+                  "velocidade": 90
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pokémon não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Pokémon não encontrado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Já existe um pokémon com esse nome",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Já existe um pokémon com esse nome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pokémons"
+        ],
+        "summary": "Excluir um pokémon",
+        "description": "Apaga o registro identificado. Uma nova exclusão do mesmo ID devolve 404.",
+        "operationId": "excluir_pokemons__pokemon_id__delete",
+        "parameters": [
+          {
+            "name": "pokemon_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Identificador do pokémon",
+              "examples": [
+                1
+              ],
+              "title": "Pokemon Id"
+            },
+            "description": "Identificador do pokémon"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Pokémon excluído, sem corpo de resposta"
+          },
+          "404": {
+            "description": "Pokémon não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Pokémon não encontrado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DadosPokemon": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Nome",
+            "description": "Nome único no catálogo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "fogo",
+              "água",
+              "elétrico",
+              "planta",
+              "gelo",
+              "lutador",
+              "veneno",
+              "terrestre",
+              "voador",
+              "psíquico",
+              "inseto",
+              "pedra",
+              "fantasma",
+              "dragão",
+              "sombrio",
+              "aço",
+              "fada"
+            ],
+            "title": "Tipo",
+            "description": "Tipo principal em português"
+          },
+          "hp": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Hp",
+            "description": "Pontos de vida de base"
+          },
+          "ataque": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Ataque",
+            "description": "Ataque físico de base"
+          },
+          "defesa": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Defesa",
+            "description": "Defesa física de base"
+          },
+          "velocidade": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Velocidade",
+            "description": "Velocidade de base"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "tipo",
+          "hp",
+          "ataque",
+          "defesa",
+          "velocidade"
+        ],
+        "title": "DadosPokemon",
+        "examples": [
+          {
+            "ataque": 55,
+            "defesa": 40,
+            "hp": 35,
+            "nome": "Pikachu",
+            "tipo": "elétrico",
+            "velocidade": 90
+          }
+        ]
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PokemonPublico": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Nome",
+            "description": "Nome único no catálogo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "fogo",
+              "água",
+              "elétrico",
+              "planta",
+              "gelo",
+              "lutador",
+              "veneno",
+              "terrestre",
+              "voador",
+              "psíquico",
+              "inseto",
+              "pedra",
+              "fantasma",
+              "dragão",
+              "sombrio",
+              "aço",
+              "fada"
+            ],
+            "title": "Tipo",
+            "description": "Tipo principal em português"
+          },
+          "hp": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Hp",
+            "description": "Pontos de vida de base"
+          },
+          "ataque": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Ataque",
+            "description": "Ataque físico de base"
+          },
+          "defesa": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Defesa",
+            "description": "Defesa física de base"
+          },
+          "velocidade": {
+            "type": "integer",
+            "maximum": 255.0,
+            "minimum": 1.0,
+            "title": "Velocidade",
+            "description": "Velocidade de base"
+          },
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id",
+            "description": "Identificador gerado pelo banco de dados"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "tipo",
+          "hp",
+          "ataque",
+          "defesa",
+          "velocidade",
+          "id"
+        ],
+        "title": "PokemonPublico",
+        "examples": [
+          {
+            "ataque": 55,
+            "defesa": 40,
+            "hp": 35,
+            "id": 1,
+            "nome": "Pikachu",
+            "tipo": "elétrico",
+            "velocidade": 90
+          }
+        ]
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

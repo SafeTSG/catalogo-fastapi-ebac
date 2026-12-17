@@ -1,0 +1,110 @@
+[
+  {
+    "metodo": "POST",
+    "url": "/pokemons",
+    "entrada": {
+      "nome": "Pikachu",
+      "tipo": "elétrico",
+      "hp": 35,
+      "ataque": 55,
+      "defesa": 40,
+      "velocidade": 90
+    },
+    "status": 201,
+    "saida": {
+      "nome": "Pikachu",
+      "tipo": "elétrico",
+      "hp": 35,
+      "ataque": 55,
+      "defesa": 40,
+      "velocidade": 90,
+      "id": 1
+    }
+  },
+  {
+    "metodo": "POST",
+    "url": "/pokemons",
+    "entrada": {
+      "nome": "Pikachu",
+      "tipo": "elétrico",
+      "hp": 35,
+      "ataque": 55,
+      "defesa": 40,
+      "velocidade": 90
+    },
+    "status": 409,
+    "saida": {
+      "detail": "Já existe um pokémon com esse nome"
+    }
+  },
+  {
+    "metodo": "GET",
+    "url": "/pokemons",
+    "entrada": null,
+    "status": 200,
+    "saida": [
+      {
+        "nome": "Pikachu",
+        "tipo": "elétrico",
+        "hp": 35,
+        "ataque": 55,
+        "defesa": 40,
+        "velocidade": 90,
+        "id": 1
+      }
+    ]
+  },
+  {
+    "metodo": "GET",
+    "url": "/pokemons/1",
+    "entrada": null,
+    "status": 200,
+    "saida": {
+      "nome": "Pikachu",
+      "tipo": "elétrico",
+      "hp": 35,
+      "ataque": 55,
+      "defesa": 40,
+      "velocidade": 90,
+      "id": 1
+    }
+  },
+  {
+    "metodo": "PUT",
+    "url": "/pokemons/1",
+    "entrada": {
+      "nome": "Pikachu",
+      "tipo": "elétrico",
+      "hp": 40,
+      "ataque": 55,
+      "defesa": 40,
+      "velocidade": 90
+    },
+    "status": 200,
+    "saida": {
+      "nome": "Pikachu",
+      "tipo": "elétrico",
+      "hp": 40,
+      "ataque": 55,
+      "defesa": 40,
+      "velocidade": 90,
+      "id": 1
+    }
+  },
+  {
+    "metodo": "DELETE",
+    "url": "/pokemons/1",
+    "entrada": null,
+    "status": 204,
+    "saida": null
+  },
+  {
+    "metodo": "GET",
+    "url": "/pokemons/1",
+    "entrada": null,
+    "status": 404,
+    "saida": {
+      "detail": "Pokémon não encontrado"
+    }
+  }
+]
